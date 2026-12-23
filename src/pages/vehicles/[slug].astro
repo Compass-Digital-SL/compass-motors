@@ -1,0 +1,160 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import ScaleLine from '../../components/ScaleLine.astro';
+import Status from '../../components/Status.astro';
+import ToggleButton from '../../components/ToggleButton.astro';
+import VehicleCard from '../../components/VehicleCard.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import Icon from '../../components/Icon.astro';
+import { vehicles } from '../../data/vehicles';
+import { categories, related } from '../../lib/inventory';
+import { photo } from '../../lib/photos';
+import { engine, km, money, vehicleName } from '../../lib/format';
+import { site } from '../../config/site';
+import type { Vehicle } from '../../data/types';
+
+export const getStaticPaths = () => vehicles.map((v) => ({ params: { slug: v.slug }, props: { v } }));
+const { v } = Astro.props as { v: Vehicle };
+const name = vehicleName(v);
+const sold = v.availability === 'Sold';
+const cat = categories.find((c) => c.body === v.bodyType)!;
+const og = await getImage({ src: photo(v.images[0]!.file), width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const wa = JSON.stringify({ make: v.make, model: v.model, year: v.year, price: v.price, slug: v.slug });
+const key = [['Year', v.year], ['Mileage', km(v.mileage)], ['Fuel type', v.fuelType], ['Transmission', v.transmission], ['Engine', engine(v.engineCapacity)], ['Condition', v.condition]];
+const full = [['Body type', v.bodyType], ['Exterior colour', v.exteriorColour], ['Interior', v.interior], ['Seats', v.seats], ['Drivetrain', v.drivetrain], ...Object.entries(v.specifications)];
+const crumbs = [['Home', '/'], ['Our vehicles', '/vehicles'], [name, `/vehicles/${v.slug}`]] as const;
+const note = { Available: '', Reserved: 'Someone has reserved this vehicle. You can still ask to be told if that changes.', Sold: 'This vehicle has been sold. It stays here for reference.', 'Coming Soon': 'This vehicle has not arrived yet. Ask to hear when it does.' }[v.availability];
+---
+<Base
+  title={`${name} ${v.year}`}
+  description={`${site.demo ? 'Demo listing. ' : ''}${v.year} ${name}, ${v.fuelType.toLowerCase()}, ${v.transmission.toLowerCase()}, ${km(v.mileage)}. ${money(v.price)}. Photos, specifications and size drawing.`}
+  image={og.src} imageAlt={v.images[0]!.alt}
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: new URL(u, Astro.site).href })) }}
+>
+  <div class="wrap vpage">
+    <nav aria-label="Breadcrumb" class="crumbs"><ol><li><a href="/vehicles">Our vehicles</a></li><li><a href={`/vehicles?category=${cat.id}`}>{cat.label}</a></li><li aria-current="page">{name}</li></ol></nav>
+
+    <div class="main">
+      <section class="gallery" aria-label="Photos" data-gallery>
+        <div class="track" tabindex="0" role="group" aria-label={`Photos of the ${name}`} data-track>
+          {v.images.map((im, i) => <figure><Photo file={im.file} alt={im.alt} sizes="(max-width: 1080px) 100vw, 64vw" eager={i === 0} /></figure>)}
+        </div>
+        {v.images.length > 1 && (
+          <div class="gbar">
+            <ul>{v.images.map((im, i) => <li><button type="button" data-go={i} aria-label={`Photo ${i + 1}: ${im.alt}`} aria-current={i === 0 ? 'true' : undefined}><Photo file={im.file} alt="" sizes="110px" /></button></li>)}</ul>
+            <div class="arrows"><button class="icon-btn" type="button" data-step="-1" aria-label="Previous photo"><Icon name="back" /></button><button class="icon-btn" type="button" data-step="1" aria-label="Next photo"><Icon name="go" /></button></div>
+          </div>
+        )}
+        {site.demo && <p class="small soft">Photos show this model, not a particular vehicle for sale. <a class="link" href="/credits">Photo credits</a></p>}
+      </section>
+
+      <div class="buy">
+        <div class="top"><Status value={v.availability} />{site.demo && <span class="soft small">Demo listing</span>}</div>
+        <h1>{v.make}<br />{v.model}</h1>
+        <p class="price">{sold ? <s>{money(v.price)}</s> : money(v.price)}</p>
+        {note && <p class="state">{note}</p>}
+        <dl class="key">{key.map(([k, x]) => <div><dt>{k}</dt><dd>{x}</dd></div>)}</dl>
+        {!sold ? (
+          <div class="ctas">
+            <a class="btn btn-red" href="#enquire">Enquire about this vehicle</a>
+            <a class="btn" href={`/test-drive?vehicle=${v.slug}`}>Request a test drive</a>
+            <button class="btn" type="button" data-whatsapp={wa}><Icon name="chat" />WhatsApp enquiry</button>
+            <a class="btn" href={`/services?vehicle=${v.slug}#finance`}>Ask about financing</a>
+          </div>
+        ) : <a class="btn btn-red" href={`/vehicles?category=${cat.id}`}>See similar vehicles</a>}
+        <div class="togs"><ToggleButton list="compare" vehicle={v} /><ToggleButton list="saved" vehicle={v} /></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section dark" aria-labelledby="size-h">
+    <div class="wrap">
+      <h2 id="size-h" class="mb">How big is it?</h2>
+      <ScaleLine vehicle={v} />
+      <p class="small soft foot">Drawn from published dimensions as a simplified side view. Each number is a metre. Compare it with your gate, garage or usual parking space.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="desc-h">
+    <div class="wrap detail">
+      <div>
+        <h2 id="desc-h">The details</h2>
+        <p class="lead">{v.description}</p>
+      </div>
+      <div class="cols">
+        <div class="wide"><h3>Specifications</h3><dl class="specs">{full.map(([k, x]) => <div><dt>{k}</dt><dd>{x}</dd></div>)}</dl></div>
+        <div><h3>Features and equipment</h3><ul class="ticks">{v.features.map((f) => <li>{f}</li>)}</ul></div>
+        <div><h3>Safety features</h3><ul class="ticks">{v.safety.map((f) => <li>{f}</li>)}</ul></div>
+        <p class="small soft wide">Equipment varies between markets and trims. Confirm anything that matters to you on the vehicle itself before you decide.</p>
+      </div>
+    </div>
+  </section>
+
+  {!sold && (
+    <section class="section tint" aria-labelledby="enq-h" id="enquire">
+      <div class="wrap detail"><div><h2 id="enq-h">Ask about it</h2><p class="lead">Your question goes in with the vehicle attached, so you do not need to describe it.</p></div><EnquiryForm kind="vehicle" vehicle={v} /></div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="rel-h">
+    <div class="wrap"><h2 id="rel-h" class="mb">Worth a look too</h2><div class="cards">{related(v, vehicles).map((r) => <VehicleCard vehicle={r} />)}</div></div>
+  </section>
+</Base>
+<script>
+  const g = document.querySelector<HTMLElement>('[data-gallery]')!;
+  const track = g.querySelector<HTMLElement>('[data-track]')!;
+  const thumbs = [...g.querySelectorAll<HTMLElement>('[data-go]')];
+  const count = track.children.length;
+  const at = () => Math.round(track.scrollLeft / track.clientWidth);
+  const go = (i: number) => track.scrollTo({ left: ((i + count) % count) * track.clientWidth });
+  thumbs.forEach((t, i) => t.addEventListener('click', () => go(i)));
+  g.querySelectorAll<HTMLElement>('[data-step]').forEach((b) => b.addEventListener('click', () => go(at() + Number(b.dataset.step))));
+  track.addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(at() + d); } });
+  track.addEventListener('scroll', () => { const i = at(); thumbs.forEach((t, n) => (n === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'))); }, { passive: true });
+</script>
+<style>
+  .vpage { padding-block: 1.25rem var(--space); }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 0 0.5rem; font-size: 0.9375rem; color: var(--ink-soft); margin-bottom: 0.75rem; }
+  .crumbs li { padding-block: 0.5rem; }
+  .crumbs li + li::before { content: '/'; margin-right: 0.5rem; }
+  .crumbs a { text-underline-offset: 0.25em; }
+  .main { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(330px, 1fr); gap: clamp(1.75rem, 4vw, 4rem); align-items: start; }
+  .gallery { min-width: 0; margin-left: calc(-1 * var(--gutter)); }
+  .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; background: var(--silver); }
+  .track::-webkit-scrollbar { display: none; }
+  .track:focus-visible { outline-offset: -4px; }
+  .track figure { flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 16 / 10; }
+  .track :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .gbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 0.75rem; padding-left: var(--gutter); }
+  .gbar ul { display: flex; gap: 0.5rem; min-width: 0; padding: 4px; margin: -4px; overflow-x: auto; scrollbar-width: none; }
+  .gbar li button { display: block; width: 96px; aspect-ratio: 16 / 10; padding: 0; border: 0; background: none; opacity: 0.6; border-bottom: 5px solid transparent; transition: opacity 0.25s; }
+  .gbar li button:hover, .gbar li [aria-current] { opacity: 1; }
+  .gbar li [aria-current] { border-bottom-color: var(--red); }
+  .gbar li :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .arrows { display: flex; flex: none; }
+  .gallery > .small { padding-left: var(--gutter); margin-top: 0.75rem; }
+  .buy .top { display: flex; justify-content: space-between; margin-bottom: 1.25rem; }
+  .buy h1 { font-size: clamp(2rem, 3.4vw, 3.4rem); }
+  .buy .price { font-size: clamp(1.6rem, 2.3vw, 2.15rem); margin-top: 1rem; }
+  .state { margin-top: 0.75rem; padding-left: 0.9rem; border-left: 6px solid var(--red); }
+  .key { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; margin: 1.25rem 0 1.5rem; border-top: 1px solid var(--rule); }
+  .key > div { padding: 0.65rem 0; border-bottom: 1px solid var(--rule); }
+  .key dt { font-size: 0.875rem; color: var(--ink-soft); line-height: 1.3; }
+  .key dd { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .ctas { display: grid; gap: 0.6rem; }
+  .togs { display: flex; gap: 1.5rem; margin-top: 0.75rem; }
+  .mb { margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .foot { margin-top: 1.5rem; }
+  .detail { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 7rem); align-items: start; }
+  .detail .lead { margin-top: 1.25rem; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2.75rem clamp(1.5rem, 3vw, 3rem); }
+  .wide { grid-column: 1 / -1; max-width: none; }
+  .cols h3 { margin-bottom: 0.75rem; }
+  .ticks li { padding: 0.45rem 0 0.45rem 1.4rem; position: relative; }
+  .ticks li::before { content: ''; position: absolute; left: 0; top: 1.15em; width: 0.8rem; height: 3px; background: var(--red); }
+  @media (max-width: 1080px) { .main { grid-template-columns: minmax(0, 1fr); } .gallery { margin-inline: calc(-1 * var(--gutter)); } .gbar { padding-right: var(--gutter); } .ctas { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 900px) { .detail { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .ctas, .cols { grid-template-columns: minmax(0, 1fr); } .gbar li button { width: 68px; } }
+</style>

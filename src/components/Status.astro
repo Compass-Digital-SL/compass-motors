@@ -1,0 +1,6 @@
+---
+import type { Availability } from '../data/types';
+interface Props { value: Availability }
+const { value } = Astro.props;
+---
+<span class="status" data-s={value}>{value}</span>

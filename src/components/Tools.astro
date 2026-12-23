@@ -1,0 +1,36 @@
+---
+// Shared across pages: the comparison tray, the WhatsApp dialog and status announcements.
+import { site } from '../config/site';
+import Icon from './Icon.astro';
+---
+<aside class="tray dark" data-tray hidden aria-label="Vehicles to compare">
+  <p><strong class="num" data-tray-count></strong> <span data-tray-names></span></p>
+  <div class="btns">
+    <a class="btn btn-red" href="/compare">Compare</a>
+    <button class="text-btn" type="button" data-tray-clear>Clear</button>
+  </div>
+</aside>
+
+<dialog id="whatsapp" class="modal" aria-labelledby="wa-title" data-number={site.whatsapp}>
+  <div class="modal-head">
+    <h2 class="h3" id="wa-title">Your WhatsApp message</h2>
+    <button class="icon-btn" type="button" data-close aria-label="Close"><Icon name="close" /></button>
+  </div>
+  <div class="notice">
+    <p>The dealership's WhatsApp number has not been added yet, so this message cannot be sent from here. This is what it will say:</p>
+    <pre data-wa-text></pre>
+    <button class="btn" type="button" data-copy>Copy message</button>
+  </div>
+</dialog>
+<p class="vh" role="status" aria-live="polite" data-announce></p>
+<script>import '../scripts/site';</script>
+
+<style>
+  .tray { position: fixed; z-index: 30; right: var(--gutter); bottom: 1.25rem; left: auto; display: flex; align-items: center; gap: 0.5rem 1.5rem; max-width: calc(100vw - 2 * var(--gutter)); padding: 0.75rem 0.75rem 0.75rem 1.25rem; box-shadow: 0 12px 40px rgb(21 23 25 / 0.35); }
+  .tray p { font-size: 0.9375rem; line-height: 1.35; }
+  .tray .btns { flex-wrap: nowrap; align-items: center; gap: 1rem; }
+  .tray .btn { flex: 0 0 auto; min-height: 46px; }
+  .tray .text-btn { padding-right: 0.5rem; }
+  @media (prefers-reduced-motion: no-preference) { .tray { animation: rise 0.4s var(--ease); } @keyframes rise { from { transform: translateY(120%); } } }
+  @media (max-width: 640px) { .tray { left: 0; right: 0; bottom: 0; max-width: none; justify-content: space-between; padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom)); } .tray [data-tray-names] { display: none; } }
+</style>

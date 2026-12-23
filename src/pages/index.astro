@@ -1,0 +1,238 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Drawing from '../components/Drawing.astro';
+import VehicleCard from '../components/VehicleCard.astro';
+import Status from '../components/Status.astro';
+import ToggleButton from '../components/ToggleButton.astro';
+import Icon from '../components/Icon.astro';
+import Lineup from '../components/Lineup.astro';
+import Finder from '../components/Finder.astro';
+import Process from '../components/Process.astro';
+import Finance from '../components/Finance.astro';
+import TradeIn from '../components/TradeIn.astro';
+import Faq from '../components/Faq.astro';
+import FinalCta from '../components/FinalCta.astro';
+import { vehicles, bySlug } from '../data/vehicles';
+import { homepage, reasons, testimonials } from '../data/content';
+import { engine, km, money, shortMoney, vehicleName } from '../lib/format';
+import { site } from '../config/site';
+
+const lead = bySlug(homepage.lead);
+const featured = vehicles.filter((v) => v.featured && v.slug !== lead.slug);
+const strip = homepage.strip.map(bySlug);
+---
+<Base jsonLd={{ '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: Astro.site!.href }}>
+  <section class="hero dark" aria-labelledby="hero-h">
+    <div class="photo"><Photo file="hero" alt="A black coupé parked at sunset with low light across its bonnet" sizes="100vw" eager /></div>
+    <div class="wrap words">
+      <h1 id="hero-h">Your next journey <span>starts here.</span></h1>
+      <div class="side">
+        <p>Explore our collection of carefully selected vehicles and discover the right fit for your lifestyle.</p>
+        <div class="btns"><a class="btn btn-red" href="/vehicles">Explore vehicles <Icon name="go" class="go" /></a><a class="btn" href="/contact">Contact our team</a></div>
+      </div>
+    </div>
+    <div class="wrap">
+      <ul class="strip" aria-label="A few vehicles, drawn to the same scale">
+        {strip.map((v) => (
+          <li><a href={`/vehicles/${v.slug}`}>
+            <span class="dr"><Drawing type={v.bodyType} dimensions={v.dimensions} /></span>
+            <span class="dim" style={`width:${v.dimensions.length / 54}%`}><span class="num">{(v.dimensions.length / 1000).toFixed(2)} m</span></span>
+            <span class="nm"><strong>{vehicleName(v)}</strong><span class="num">{shortMoney(v.price)}</span></span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="feat-h">
+    <div class="wrap head">
+      <h2 id="feat-h">On the floor</h2>
+      <p class="lead">Sample vehicles that show how listings work. None of them is for sale.</p>
+    </div>
+    <article class="leadcar">
+      <a class="pic wipe" href={`/vehicles/${lead.slug}`} tabindex="-1" aria-hidden="true"><Photo file={lead.images[0].file} alt="" sizes="(max-width: 960px) 100vw, 66vw" /></a>
+      <div class="info">
+        <div class="top"><Status value={lead.availability} /><span class="soft small">Demo listing</span></div>
+        <h3 class="h2"><a href={`/vehicles/${lead.slug}`}>{lead.make}<br />{lead.model}</a></h3>
+        <p class="price">{money(lead.price)}</p>
+        <dl class="specs">
+          <div><dt>Year</dt><dd>{lead.year}</dd></div><div><dt>Condition</dt><dd>{lead.condition}</dd></div>
+          <div><dt>Mileage</dt><dd>{km(lead.mileage)}</dd></div><div><dt>Fuel</dt><dd>{lead.fuelType}</dd></div>
+          <div><dt>Gearbox</dt><dd>{lead.transmission}</dd></div><div><dt>Engine</dt><dd>{engine(lead.engineCapacity)}</dd></div>
+        </dl>
+        <div class="acts"><a class="btn" href={`/vehicles/${lead.slug}`}>View details</a><ToggleButton list="compare" vehicle={lead} /><ToggleButton list="saved" vehicle={lead} /></div>
+      </div>
+    </article>
+    <div class="wrap">
+      <div class="cards">
+        {featured.map((v) => <VehicleCard vehicle={v} />)}
+        <a class="all" href="/vehicles"><span class="h2">See all {vehicles.length} vehicles</span><Icon name="go" class="go" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark" aria-labelledby="cat-h">
+    <div class="wrap">
+      <div class="head"><h2 id="cat-h">Know what fits.</h2><p class="lead">Narrow lane, tight gate, seven people? Every vehicle here is drawn to the same scale, so you can see its size before you read its price.</p></div>
+      <Lineup />
+    </div>
+  </section>
+
+  <section class="section tint" aria-labelledby="find-h">
+    <div class="wrap">
+      <h2 id="find-h" class="mb">Browse our inventory</h2>
+      <Finder />
+      <p class="more"><a class="link" href="/vehicles">Open the full search</a> to filter by model, year, mileage, gearbox, condition and availability.</p>
+    </div>
+  </section>
+
+  <section class="section why" aria-labelledby="why-h">
+    <div class="wrap grid">
+      <figure class="wipe"><Photo file="headlamp" alt="Rain on the bonnet and headlamp of a classic black car" sizes="(max-width: 960px) 100vw, 42vw" /></figure>
+      <div>
+        <h2 id="why-h">Clear before clever.</h2>
+        <dl>{reasons.map((r) => <div><dt class="h3">{r.title}</dt><dd class="soft">{r.text}</dd></div>)}</dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="proc-h">
+    <div class="wrap"><h2 id="proc-h" class="mb">From first look to handover</h2><Process /></div>
+  </section>
+
+  <section class="fin dark" aria-labelledby="fin-h" id="finance">
+    <Photo file="light-trails" alt="" sizes="100vw" class="bg" />
+    <div class="section">
+      <div class="wrap">
+        <div class="head"><h2 id="fin-h">Plan the payments.</h2><p class="lead">A rough monthly figure, so you know what to ask about. Then ask us about it.</p></div>
+        <Finance />
+        <p class="ask"><a class="btn btn-red" href="/services#finance-enquiry">Ask about financing</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Trade-in" id="trade-in"><div class="wrap"><TradeIn /></div></section>
+
+  <section class="about" aria-labelledby="about-h">
+    <div class="pic wipe"><Photo file="wheel" alt="A driver's hand on a leather steering wheel" sizes="(max-width: 960px) 100vw, 58vw" /></div>
+    <div class="txt dark">
+      <h2 id="about-h">A showroom that starts with the driver.</h2>
+      <p class="lead">Compass Motors is a dealership concept for Sri Lanka. The idea is simple: show the whole vehicle, say what is known about it, and let people decide at their own pace.</p>
+      <a class="btn" href="/about">About Compass Motors</a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="test-h">
+    <div class="wrap">
+      <div class="head"><h2 id="test-h">In their words</h2><p class="demo-note"><strong>Illustrative content.</strong> These quotes were written for this demonstration. They are not from real customers.</p></div>
+      <div class="quotes">{testimonials.map((t) => <figure><blockquote>“{t.quote}”</blockquote><figcaption class="soft">{t.who}</figcaption></figure>)}</div>
+    </div>
+  </section>
+
+  <section class="section tint" aria-labelledby="faq-h">
+    <div class="wrap faqs"><div><h2 id="faq-h">Good questions</h2><p class="lead">Something else on your mind? <a class="link" href="/contact">Ask the team</a>.</p></div><Faq /></div>
+  </section>
+
+  <FinalCta />
+</Base>
+
+<style>
+  .head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem clamp(1.5rem, 4vw, 4.5rem); align-items: end; margin-bottom: clamp(2.25rem, 5vw, 4.5rem); }
+  .mb { margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+
+  /* Hero */
+  .hero { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: calc(100svh - var(--header) - 2.2rem); overflow: hidden; }
+  .hero .photo { position: absolute; inset: 0 0 clamp(9rem, 20vh, 14rem); z-index: -1; }
+  .hero .photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 68%; }
+  .hero .photo::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, var(--graphite) 96%); }
+  .words { width: 100%; margin-top: auto; padding-top: 24vh; }
+  .hero > .wrap { width: 100%; }
+  .hero h1 { font-size: clamp(2.35rem, min(7.1vw, 12.5vh), 8.25rem); }
+  .hero h1 span { display: block; }
+  .side { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem 3rem; margin-top: 1.5rem; }
+  .side p { font-size: clamp(1.125rem, 1.4vw, 1.3rem); line-height: 1.45; max-width: 44ch; }
+  .side .btns { flex-wrap: nowrap; }
+  .side .btn { padding-inline: 1.15rem; white-space: nowrap; }
+  .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 2.5rem); margin-top: clamp(1.5rem, 3.5vh, 3rem); padding-bottom: 1.25rem; align-items: end; }
+  .strip a { display: grid; text-decoration: none; }
+  .strip .dr { display: flex; align-items: flex-end; color: var(--silver); transition: color 0.3s; }
+  .strip :global(.drawing) { width: calc(var(--mm) / 5400 * 100%); height: auto; }
+  .strip .dim { position: relative; border-top: 1.5px solid var(--red); margin-top: 0.55rem; padding-top: 0.3rem; font-size: 0.875rem; transform-origin: left; }
+  .strip .dim::before, .strip .dim::after { content: ''; position: absolute; top: -6px; height: 10px; width: 1.5px; background: var(--red); }
+  .strip .dim::before { left: 0; } .strip .dim::after { right: 0; }
+  .strip .nm { display: flex; justify-content: space-between; gap: 0.25rem 1rem; flex-wrap: wrap; font-size: 0.9375rem; }
+  .strip a:hover .dr { color: var(--ivory); }
+  .strip a:hover strong { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+
+  /* Lead vehicle */
+  .leadcar { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: end; padding-right: var(--gutter); margin-bottom: clamp(3rem, 6vw, 6rem); }
+  .leadcar .pic { display: block; overflow: hidden; aspect-ratio: 16 / 9.4; }
+  .leadcar .pic :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .leadcar .top { display: flex; justify-content: space-between; margin-bottom: 1rem; }
+  .leadcar h3 { font-size: clamp(1.8rem, 3vw, 3rem); }
+  .leadcar h3 a { text-decoration: none; }
+  .leadcar .price { font-size: 1.6rem; margin: 0.75rem 0 0.75rem; }
+  .leadcar .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1.25rem; }
+  .all { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; min-height: 260px; padding: 1.75rem; background: var(--red); color: #fff; text-decoration: none; transition: background-color 0.3s; }
+  .all:hover { background: var(--red-deep); }
+  .all .h2 { font-size: clamp(1.8rem, 2.9vw, 2.9rem); max-width: 8ch; }
+  .all :global(svg) { width: 52px; height: 52px; transition: transform 0.4s var(--ease); }
+  .all:hover :global(svg) { transform: translateX(12px); }
+
+  .more { margin-top: 1.5rem; }
+
+  .why .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 7vw, 8rem); align-items: center; }
+  .why figure { overflow: hidden; aspect-ratio: 4 / 5; }
+  .why figure :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
+  .why dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2.25rem clamp(1.5rem, 3vw, 3rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
+  .why dd { margin: 0.6rem 0 0; }
+
+  .fin { position: relative; isolation: isolate; overflow: hidden; }
+  .fin :global(.bg) { transform: scaleX(-1); position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .fin::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(21 23 25 / 0.86); }
+  .ask { margin-top: 2.5rem; }
+
+  .about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .about .pic { overflow: hidden; min-height: min(80vh, 720px); }
+  .about .pic :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 35% 50%; }
+  .about .txt { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 1.75rem; padding: clamp(2.5rem, 5vw, 5rem) var(--gutter); }
+  .about h2 { font-size: clamp(1.85rem, 3.3vw, 3.25rem); }
+
+  .demo-note { padding-left: 1rem; border-left: 6px solid var(--red); max-width: 46ch; }
+  .quotes { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: clamp(2rem, 4vw, 4.5rem); }
+  .quotes blockquote { font-size: 1.1875rem; line-height: 1.45; }
+  .quotes figure:first-child blockquote { font: 650 clamp(1.5rem, 2.3vw, 2.15rem)/1.18 var(--display); letter-spacing: -0.015em; }
+  .quotes figcaption { margin-top: 1rem; }
+
+  .faqs { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 6vw, 7rem); }
+  .faqs .lead { margin-top: 1rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .photo :global(img) { animation: settle 2.2s var(--ease) both; }
+    .hero h1, .side { animation: up 0.9s 0.15s var(--ease) both; }
+    .strip .dim { animation: draw 1s var(--ease) both; }
+    .strip li:nth-child(1) .dim { animation-delay: 0.5s; } .strip li:nth-child(2) .dim { animation-delay: 0.6s; } .strip li:nth-child(3) .dim { animation-delay: 0.7s; } .strip li:nth-child(4) .dim { animation-delay: 0.8s; }
+    @keyframes settle { from { transform: scale(1.06); } }
+    @keyframes up { from { transform: translateY(28px); } }
+    @keyframes draw { from { transform: scaleX(0); } }
+  }
+  @media (max-width: 900px) { .side { flex-direction: column; align-items: flex-start; } }
+  @media (max-width: 640px) { .hero h1 { font-size: clamp(2.2rem, 11.4vw, 4rem); } .words { padding-top: 34svh; } .side .btns { width: 100%; }
+    .hero .photo { bottom: auto; height: 54svh; } .hero .photo::after { inset: 30% 0 0; background: linear-gradient(transparent, rgb(21 23 25 / 0.8) 50%, var(--graphite)); } }
+  @media (max-width: 960px) {
+    .head, .leadcar, .why .grid, .about, .faqs { grid-template-columns: minmax(0, 1fr); }
+    .leadcar { padding-right: 0; }
+    .leadcar .info { padding-inline: var(--gutter); }
+    .quotes { grid-template-columns: minmax(0, 1fr); }
+    .why figure { aspect-ratio: 4 / 3; }
+    .about .pic { min-height: 0; aspect-ratio: 4 / 3; }
+    .strip { grid-template-columns: repeat(4, 58vw); overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); }
+    .strip li { scroll-snap-align: start; }
+  }
+  @media (max-width: 560px) {
+    .why dl { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .side .btns { flex-wrap: wrap; }
+    .all { min-height: 220px; }
+  }
+</style>

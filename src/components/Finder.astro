@@ -1,0 +1,25 @@
+---
+import { vehicles } from '../data/vehicles';
+import { categories } from '../lib/inventory';
+const makes = [...new Set(vehicles.map((v) => v.make))].sort();
+---
+<form class="finder" action="/vehicles" method="get">
+  <div class="field"><label for="f-make">Make</label><select id="f-make" name="make"><option value="">Any make</option>{makes.map((m) => <option>{m}</option>)}</select></div>
+  <div class="field"><label for="f-cat">Type</label><select id="f-cat" name="category"><option value="">Any type</option>{categories.map((c) => <option value={c.id}>{c.label}</option>)}</select></div>
+  <div class="field"><label for="f-fuel">Fuel</label><select id="f-fuel" name="fuel"><option value="">Any fuel</option>{['Petrol', 'Diesel', 'Hybrid', 'Electric'].map((m) => <option>{m}</option>)}</select></div>
+  <div class="field"><label for="f-max">Up to</label><select id="f-max" name="maxPrice"><option value="">Any price</option>{[10, 20, 30, 40, 60].map((m) => <option value={m * 1e6}>LKR {m} million</option>)}</select></div>
+  <button class="btn btn-red" type="submit">Show vehicles</button>
+</form>
+<script>
+  // Leave empty choices out of the address.
+  document.querySelector('.finder')?.addEventListener('submit', (e) => {
+    const f = e.target as HTMLFormElement;
+    const s = [...f.querySelectorAll('select')];
+    s.forEach((x) => (x.disabled = !x.value));
+    setTimeout(() => s.forEach((x) => (x.disabled = false)));
+  });
+</script>
+<style>
+  .finder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 1rem; align-items: end; }
+  @media (max-width: 960px) { .finder { grid-template-columns: 1fr 1fr; } .btn { grid-column: 1 / -1; } }
+</style>

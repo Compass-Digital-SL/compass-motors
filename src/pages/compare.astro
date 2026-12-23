@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Drawing from '../components/Drawing.astro';
+import Status from '../components/Status.astro';
+import { vehicles } from '../data/vehicles';
+import { engine, km, money, mm, vehicleName } from '../lib/format';
+const rows: [string, (v: (typeof vehicles)[number]) => string | string[]][] = [
+  ['Price', (v) => money(v.price)], ['Year', (v) => String(v.year)], ['Condition', (v) => v.condition], ['Mileage', (v) => km(v.mileage)], ['Fuel', (v) => v.fuelType],
+  ['Transmission', (v) => v.transmission], ['Engine capacity', (v) => engine(v.engineCapacity)], ['Category', (v) => v.bodyType], ['Seats', (v) => String(v.seats)],
+  ['Drivetrain', (v) => v.drivetrain], ['Length', (v) => mm(v.dimensions.length)], ['Width', (v) => mm(v.dimensions.width)], ['Height', (v) => mm(v.dimensions.height)], ['Key features', (v) => v.features.slice(0, 5)],
+];
+---
+<Base title="Compare vehicles" description="Compare up to three vehicles side by side, with their sizes drawn to scale." noindex>
+  <div class="wrap page" data-compare>
+    <header class="top"><h1>Side by side</h1><p class="lead" data-intro>Compare up to three vehicles.</p></header>
+    <div data-empty>
+      <p class="lead">You have not chosen any vehicles to compare. Press “Compare” on a vehicle, or add one here.</p>
+    </div>
+    <div class="adder field" data-adder><label for="add">Add a vehicle</label><select id="add"><option value="">Choose a vehicle</option>{vehicles.map((v) => <option value={v.slug}>{vehicleName(v)}, {v.year}{v.availability !== 'Available' ? ` (${v.availability.toLowerCase()})` : ''}</option>)}</select></div>
+    <p class="vh" role="status" data-say></p>
+
+    <div data-full hidden>
+      <figure class="sizes" aria-label="Side views of the selected vehicles at the same scale">
+        <div class="plot">
+          <div class="shapes">{vehicles.map((v) => <div class="shape" data-v={v.slug} hidden style={`width:${v.dimensions.length / 60}%`}><Drawing type={v.bodyType} dimensions={v.dimensions} /></div>)}</div>
+          <div class="ruler" aria-hidden="true">{Array.from({ length: 7 }, (_, i) => <span style={`left:${(i / 6) * 100}%`}>{i}{i === 6 && ' m'}</span>)}</div>
+        </div>
+        <figcaption><strong>Same scale, same start line.</strong><ul>{vehicles.map((v) => <li data-v={v.slug} hidden><i></i>{vehicleName(v)}</li>)}</ul></figcaption>
+      </figure>
+      <div class="scroller" tabindex="0" role="region" aria-label="Comparison table">
+        <table>
+          <caption class="vh">Selected vehicles compared</caption>
+          <thead><tr><td></td>{vehicles.map((v) => (
+            <th scope="col" data-v={v.slug} hidden>
+              <a href={`/vehicles/${v.slug}`}><Photo file={v.images[0]!.file} alt="" sizes="(max-width: 700px) 45vw, 28vw" /><span class="h3">{vehicleName(v)}</span></a>
+              <Status value={v.availability} />
+              <button type="button" class="text-btn" data-remove={v.slug}>Remove<span class="vh"> {vehicleName(v)}</span></button>
+            </th>))}</tr></thead>
+          <tbody>{rows.map(([label, get]) => <tr><th scope="row">{label}</th>{vehicles.map((v) => { const x = get(v); return <td data-v={v.slug} hidden class="num">{Array.isArray(x) ? <ul>{x.map((i) => <li>{i}</li>)}</ul> : x}</td>; })}</tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</Base>
+<script>
+  import { read, toggle, MAX_COMPARE } from '../scripts/store';
+  const root = document.querySelector<HTMLElement>('[data-compare]')!;
+  const add = root.querySelector<HTMLSelectElement>('#add')!;
+  const known = new Set([...add.options].map((o) => o.value).filter(Boolean));
+  function paint() {
+    const list = read('compare').filter((s) => known.has(s));
+    root.querySelectorAll<HTMLElement>('[data-v]').forEach((el) => {
+      const i = list.indexOf(el.dataset.v!);
+      el.hidden = i < 0;
+      el.dataset.n = String(i + 1);
+    });
+    root.querySelector<HTMLElement>('[data-full]')!.hidden = !list.length;
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = !!list.length;
+    root.querySelector<HTMLElement>('[data-adder]')!.hidden = list.length >= MAX_COMPARE;
+    root.querySelector('table')!.style.setProperty('--n', String(list.length));
+    [...add.options].forEach((o) => (o.disabled = list.includes(o.value)));
+    root.querySelector('[data-intro]')!.textContent = list.length ? `${list.length} of ${MAX_COMPARE} vehicles selected.` : `Compare up to ${MAX_COMPARE} vehicles.`;
+  }
+  const say = (t: string) => (root.querySelector('[data-say]')!.textContent = t);
+  add.addEventListener('change', () => { if (!add.value) return; say(`${add.selectedOptions[0]!.text} added.`); toggle('compare', add.value); add.value = ''; });
+  root.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-remove]'); if (b) { toggle('compare', b.dataset.remove!); say('Vehicle removed.'); (add.closest<HTMLElement>('[data-adder]')!.hidden ? root : add).focus(); } });
+  document.addEventListener('store', paint);
+  window.addEventListener('storage', paint);
+  paint();
+</script>
+<style>
+  .adder { max-width: 420px; margin-block: 1.5rem 2.5rem; }
+  .sizes { margin: 1rem 0 3rem; }
+  .plot { max-width: 1040px; }
+  .shapes { position: relative; aspect-ratio: 6000 / 2060; }
+  .shape { position: absolute; left: 0; bottom: 0; }
+  .shape :global(.drawing) { width: 100%; height: auto; }
+  .shape :global(.d-glass), .shape :global(.d-line) { opacity: 0.35; }
+  [data-n='1'] { color: var(--ink); }
+  .shape[data-n='2'], li[data-n='2'] i { color: var(--red); }
+  .shape[data-n='3'], li[data-n='3'] i { color: var(--grey); }
+  .shape[data-n='2'] :global(.d-body) { stroke-dasharray: 9 5; }
+  .shape[data-n='3'] :global(.d-body) { stroke-dasharray: 2 4; stroke-width: 2.5; }
+  figcaption { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 1rem; }
+  figcaption ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+  figcaption li { display: flex; align-items: center; gap: 0.6rem; }
+  figcaption i { width: 30px; border-top: 3px solid currentColor; }
+  figcaption li[data-n='2'] { color: inherit; } figcaption li[data-n='2'] i { border-top-style: dashed; }
+  figcaption li[data-n='3'] i { border-top-style: dotted; }
+  .scroller { overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; min-width: calc(8.5rem + var(--n, 1) * 9.5rem); }
+  thead td, tbody th { width: clamp(6.75rem, 15vw, 13rem); }
+  th, td { text-align: left; vertical-align: top; padding: 0.85rem 1.25rem 0.85rem 0; }
+  tbody tr { border-top: 1px solid var(--rule); }
+  tbody th { font-weight: 400; color: var(--ink-soft); }
+  tbody td { font-weight: 600; overflow-wrap: break-word; }
+  tbody td ul { font-weight: 450; display: grid; gap: 0.35rem; line-height: 1.4; }
+  thead th { font-weight: 400; }
+  thead a { display: block; text-decoration: none; }
+  thead a :global(img) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  thead .h3 { display: block; margin: 0.75rem 0 0.5rem; font-family: var(--display); }
+  thead .text-btn { display: block; }
+  @media (max-width: 700px) { th, td { padding-right: 0.85rem; font-size: 0.9375rem; } thead .h3 { font-size: 1.05rem; } }
+</style>

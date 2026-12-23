@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+---
+<Base title="Request a test drive" description="Choose a vehicle and a preferred date and time to request a test drive.">
+  <div class="wrap page">
+    <header class="top"><h1>Take it for a drive</h1><p class="lead">Pick the vehicle and a time that suits you. The team then confirms, or suggests another time.</p></header>
+    <div class="split">
+      <div class="prose"><h2 style="margin-top:0">Worth bringing</h2><ul><li>Your driving licence</li><li>The people and bags that usually travel with you</li><li>A list of what you want to check</li></ul><h2>Worth trying</h2><ul><li>A cold start</li><li>A tight reverse park</li><li>A hill, if there is one nearby</li></ul></div>
+      <EnquiryForm kind="test-drive" />
+    </div>
+  </div>
+</Base>

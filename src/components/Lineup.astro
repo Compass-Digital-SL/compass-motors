@@ -1,0 +1,80 @@
+---
+/** Category navigation: one real vehicle per category, drawn at one scale on one ruler. */
+import { vehicles } from '../data/vehicles';
+import { categories, inCategory } from '../lib/inventory';
+import { vehicleName } from '../lib/format';
+import Drawing from './Drawing.astro';
+import Photo from './Photo.astro';
+
+const used = new Set<string>();
+const rows = categories.map((c) => {
+  const all = vehicles.filter((v) => inCategory(v, c.id));
+  const v = all.find((x) => !used.has(x.slug) && x.availability !== 'Sold') ?? all[0]!;
+  used.add(v.slug);
+  return { ...c, v, count: all.length };
+});
+const first = rows.findIndex((r) => r.id === 'suv');
+---
+<div class="lineup" data-lineup>
+  <ul class="list">
+    {rows.map((r, i) => (
+      <li>
+        <a href={`/vehicles?category=${r.id}`} data-i={i} class:list={{ on: i === first }}>
+          <span class="name">{r.label}</span>
+          <span class="n num">{r.count} {r.count === 1 ? 'vehicle' : 'vehicles'}</span>
+          <span class="thumb"><Drawing type={r.v.bodyType} dimensions={r.v.dimensions} /></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="view" aria-hidden="true">
+    <div class="pics">
+      {rows.map((r, i) => <div class:list={['pic', { on: i === first }]}><Photo file={r.v.images[0]!.file} alt="" position={r.v.images[0]!.position} sizes="(max-width: 960px) 1px, 58vw" /></div>)}
+    </div>
+    <div class="bench">
+      <div class="cars">
+        {rows.map((r, i) => <div class:list={['car', { on: i === first }]} style={`width:${r.v.dimensions.length / 60}%`}><Drawing type={r.v.bodyType} dimensions={r.v.dimensions} /></div>)}
+      </div>
+      <div class="ruler">{Array.from({ length: 7 }, (_, i) => <span style={`left:${(i / 6) * 100}%`}>{i}{i === 6 && ' m'}</span>)}</div>
+      {rows.map((r, i) => <p class:list={['cap', { on: i === first }]}>{vehicleName(r.v)}: {(r.v.dimensions.length / 1000).toFixed(2)} m long, {(r.v.dimensions.height / 1000).toFixed(2)} m high</p>)}
+    </div>
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lineup]').forEach((el) => {
+    const links = [...el.querySelectorAll<HTMLElement>('[data-i]')];
+    const groups = ['.pic', '.car', '.cap'].map((s) => [...el.querySelectorAll(s)]);
+    const pick = (i: number) => { links.forEach((l, n) => l.classList.toggle('on', n === i)); groups.forEach((g) => g.forEach((x, n) => x.classList.toggle('on', n === i))); };
+    links.forEach((l, i) => { l.addEventListener('pointerenter', () => pick(i)); l.addEventListener('focus', () => pick(i)); });
+  });
+</script>
+<style is:global>
+  .lineup { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: stretch; }
+  .lineup .list { display: flex; flex-direction: column; justify-content: space-between; }
+  .lineup .list li + li { border-top: 1px solid var(--rule); }
+  .lineup .list a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 0; text-decoration: none; transition: padding 0.4s var(--ease), box-shadow 0.3s; }
+  .lineup .name { font: 700 clamp(1.2rem, 1.9vw, 1.75rem)/1.1 var(--display); font-stretch: 108%; letter-spacing: -0.015em; }
+  .lineup .n { color: var(--ink-soft); font-size: 0.9375rem; white-space: nowrap; }
+  .lineup .thumb { display: none; }
+  .lineup .view { display: flex; flex-direction: column; }
+  .lineup .pics { position: relative; flex: 1; min-height: 340px; overflow: hidden; background: var(--charcoal); }
+  .lineup .pic { position: absolute; inset: 0; clip-path: inset(0 0 0 100%); transition: clip-path 0s 0.6s; }
+  .lineup .pic.on { clip-path: inset(0); z-index: 1; transition: clip-path 0.6s var(--ease); }
+  .lineup .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .lineup .bench { padding-top: 1.75rem; }
+  .lineup .cars { position: relative; aspect-ratio: 6000 / 2060; }
+  .lineup .car { position: absolute; left: 0; bottom: 0; opacity: 0.13; transition: opacity 0.35s; }
+  .lineup .car.on { opacity: 1; z-index: 1; --car: var(--ground); --glass: #2f3539; --tyre: var(--ground); }
+  .lineup .cap { display: none; margin-top: 0.5rem; color: var(--ink-soft); }
+  .lineup .cap.on { display: block; }
+  @media (min-width: 961px) { .lineup .list a.on { box-shadow: inset 6px 0 var(--red); padding-left: 1.35rem; } }
+  @media (max-width: 960px) {
+    .lineup { grid-template-columns: minmax(0, 1fr); }
+    .lineup .view { display: none; }
+    .lineup .list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.25rem; }
+    .lineup .list li, .lineup .list li + li { border-top: 0; border-bottom: 1px solid var(--rule); }
+    .lineup .list a { display: grid; gap: 0.15rem; padding: 1.1rem 0; align-content: end; height: 100%; }
+    .lineup .thumb { display: flex; align-items: flex-end; order: -1; height: 62px; margin-bottom: 0.6rem; }
+    .lineup .thumb .drawing { width: calc(var(--mm) / 5400 * 100%); height: auto; }
+  }
+</style>

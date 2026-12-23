@@ -1,0 +1,17 @@
+---
+import EnquiryForm from './EnquiryForm.astro';
+---
+<div class="trade">
+  <div>
+    <h2>Put your current car towards the next one.</h2>
+    <p class="lead">Tell us what you drive now. The team can come back with a guide figure and arrange to see it.</p>
+    <p class="note">The final valuation requires an inspection and confirmation. Nothing on this page is an offer to buy.</p>
+  </div>
+  <EnquiryForm kind="trade-in" />
+</div>
+<style>
+  .trade { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 7rem); align-items: start; }
+  .lead { margin-top: 1.5rem; }
+  .note { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); max-width: 44ch; }
+  @media (max-width: 960px) { .trade { grid-template-columns: minmax(0, 1fr); } }
+</style>

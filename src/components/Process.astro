@@ -1,0 +1,21 @@
+---
+import { steps } from '../data/content';
+---
+<ol class="steps">
+  {steps.map((s) => <li><span class="n" aria-hidden="true">{s.n}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}
+</ol>
+<style>
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  li { position: relative; padding: 2.25rem 1.5rem 0 0; border-top: 2px solid currentColor; }
+  li::before { content: ''; position: absolute; top: -9px; left: 0; width: 16px; height: 16px; background: var(--red); }
+  .n { display: block; font: 800 clamp(3rem, 6.5vw, 6.25rem)/0.85 var(--display); font-stretch: 85%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  h3 { margin: 1.5rem 0 0.5rem; }
+  p { max-width: 26ch; }
+  @media (max-width: 860px) {
+    .steps { grid-template-columns: minmax(0, 1fr); }
+    li { display: grid; grid-template-columns: 5.5rem 1fr; padding: 1.5rem 0 1.75rem; border-top-width: 1px; }
+    li::before { width: 11px; height: 11px; top: -6px; }
+    .n { grid-row: span 2; }
+    h3 { margin-top: 0; }
+  }
+</style>

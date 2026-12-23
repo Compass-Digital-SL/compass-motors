@@ -1,0 +1,29 @@
+---
+/** Vehicles standing on one ruler, all drawn at the same scale. Each tick is a metre. */
+import type { Vehicle } from '../data/types';
+import Drawing from './Drawing.astro';
+interface Props { vehicle: Vehicle; metres?: number }
+const { vehicle: v, metres = 6 } = Astro.props;
+const { length, width, height, wheelbase } = v.dimensions;
+const fmt = (n: number) => (n / 1000).toFixed(2);
+---
+<figure class="scale" style={`--len:${length / (metres * 10)}%`}>
+  <div class="stage"><Drawing type={v.bodyType} dimensions={v.dimensions} /></div>
+  <div class="ruler" aria-hidden="true">{Array.from({ length: metres + 1 }, (_, i) => <span style={`left:${(i / metres) * 100}%`}>{i}{i === metres && ' m'}</span>)}</div>
+  <figcaption>
+    <dl>
+      <div><dt>Length</dt><dd>{fmt(length)} m</dd></div>
+      <div><dt>Width</dt><dd>{fmt(width)} m</dd></div>
+      <div><dt>Height</dt><dd>{fmt(height)} m</dd></div>
+      <div><dt>Wheelbase</dt><dd>{fmt(wheelbase)} m</dd></div>
+    </dl>
+  </figcaption>
+</figure>
+<style is:global>
+  .scale .stage { display: flex; align-items: flex-end; }
+  .scale .drawing { width: var(--len); height: auto; }
+  .scale dl { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 1.25rem; }
+  .scale dt { font-size: 0.875rem; color: var(--ink-soft); }
+  .scale dd { font-weight: 650; font-variant-numeric: tabular-nums; }
+  @media (max-width: 560px) { .scale dl { grid-template-columns: 1fr 1fr; justify-content: stretch; } }
+</style>

@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Finance from '../components/Finance.astro';
+import TradeIn from '../components/TradeIn.astro';
+import Process from '../components/Process.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import FinalCta from '../components/FinalCta.astro';
+---
+<Base title="Services" description="Estimate monthly payments, ask about financing, request a trade-in valuation and arrange a test drive.">
+  <div class="wrap page">
+    <header class="top"><h1>Around the car</h1><p class="lead">Payments, trade-ins and test drives: the parts of buying that happen before you drive away.</p></header>
+    <h2 class="vh">From first look to handover</h2>
+    <Process />
+  </div>
+  <section class="section dark" id="finance" aria-labelledby="fin-h"><div class="wrap"><h2 id="fin-h" class="mb">Plan the payments.</h2><Finance /></div></section>
+  <section class="section" id="finance-enquiry" aria-labelledby="fe-h"><div class="wrap split"><div><h2 id="fe-h">Ask about financing</h2><p class="lead gap">We can help you prepare your questions and paperwork. Compass Motors does not lend money and lists no partner banks. Your lender sets the rate and decides on approval.</p></div><EnquiryForm kind="finance" /></div></section>
+  <section class="section tint" id="trade-in" aria-label="Trade-in"><div class="wrap"><TradeIn /></div></section>
+  <section class="section" aria-labelledby="td-h"><div class="wrap split"><h2 id="td-h">Drive it first.</h2><div><p class="lead">Choose a vehicle, a date and a time of day. The booking stands once the team confirms it.</p><a class="btn gap" href="/test-drive">Request a test drive</a></div></div></section>
+  <FinalCta />
+</Base>
+<style>.mb { margin-bottom: clamp(2rem, 4vw, 3.5rem); } .gap { margin-top: 1.5rem; } .page { padding-bottom: var(--space); }</style>

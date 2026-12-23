@@ -1,0 +1,13 @@
+---
+// The mark: a compass needle set as a road running to the horizon.
+---
+<span class="logo">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--red)" d="M16 1 24 31 16 25Z"></path><path fill="currentColor" d="M16 1 8 31l8-6Z"></path></svg>
+  <span>Compass <span>Motors</span></span>
+</span>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--display); font-weight: 800; font-stretch: 122%; font-size: 1.0625rem; letter-spacing: -0.02em; text-transform: uppercase; line-height: 1; white-space: nowrap; }
+  .logo span span { font-weight: 400; }
+  svg { width: 26px; height: 26px; flex: none; }
+  @media (max-width: 420px) { .logo { gap: 0.55rem; } .logo > span > span { display: block; } }
+</style>

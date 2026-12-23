@@ -1,0 +1,53 @@
+---
+import { vehicles } from '../data/vehicles';
+import { vehicleName } from '../lib/format';
+const list = vehicles.filter((v) => v.availability !== 'Sold');
+---
+<div class="calc" data-calc>
+  <form class="form" onsubmit="return false">
+    <div class="field full">
+      <label for="calc-v">Start from a vehicle <span class="opt">(optional)</span></label>
+      <select id="calc-v"><option value="">Enter my own price</option>{list.map((v) => <option value={v.price} data-slug={v.slug}>{vehicleName(v)}, {v.year}</option>)}</select>
+    </div>
+    <div class="field"><label for="calc-price">Vehicle price in LKR</label><input id="calc-price" inputmode="numeric" value="20,000,000" /></div>
+    <div class="field"><label for="calc-down">Down payment in LKR</label><input id="calc-down" inputmode="numeric" value="8,000,000" /></div>
+    <div class="field"><label for="calc-months">Repayment period</label><select id="calc-months">{[12, 24, 36, 48, 60, 72, 84].map((m) => <option value={m} selected={m === 60}>{m} months</option>)}</select></div>
+    <div class="field"><label for="calc-rate">Yearly interest rate, % <span class="opt">(optional)</span></label><input id="calc-rate" inputmode="decimal" placeholder="Rate you were quoted" aria-describedby="calc-hint" /></div>
+    <p class="hint full" id="calc-hint">We do not publish a rate, because lenders set their own. Enter the one you were quoted.</p>
+  </form>
+  <div class="out">
+    <p>Estimated monthly payment</p>
+    <output class="price" for="calc-price calc-down calc-months calc-rate" data-monthly aria-live="polite">LKR 200,000</output>
+    <dl class="specs"><div><dt>Amount financed</dt><dd data-financed>LKR 12,000,000</dd></div><div><dt>Interest</dt><dd data-interest>Not included</dd></div></dl>
+    <p class="small soft" data-note>This is an estimate, not an offer. It leaves out interest until you add a rate, and never includes lender fees or insurance. Approval is always the lender's decision.</p>
+  </div>
+</div>
+<script>
+  import { estimate } from '../lib/finance';
+  import { money } from '../lib/format';
+  const el = document.querySelector<HTMLElement>('[data-calc]')!;
+  const q = <T extends HTMLElement>(s: string) => el.querySelector<T>(s)!;
+  const price = q<HTMLInputElement>('#calc-price'), down = q<HTMLInputElement>('#calc-down'), rate = q<HTMLInputElement>('#calc-rate');
+  const months = q<HTMLSelectElement>('#calc-months'), pick = q<HTMLSelectElement>('#calc-v');
+  const n = (i: HTMLInputElement) => { const t = i.value.replace(/[,\s]/g, ''); return t === '' ? 0 : Number(t); };
+  const commas = (i: HTMLInputElement) => { const v = n(i); if (Number.isFinite(v) && i.value) i.value = v.toLocaleString('en-US'); };
+  const run = () => {
+    const r = estimate(n(price), n(down), Number(months.value), n(rate));
+    q('[data-monthly]').textContent = r ? money(r.monthly) : 'Check the figures';
+    q('[data-financed]').textContent = r ? money(r.financed) : 'Not available';
+    q('[data-interest]').textContent = !r ? 'Not available' : n(rate) > 0 ? money(r.monthly * Number(months.value) - r.financed) : 'Not included';
+    down.setAttribute('aria-invalid', String(n(down) >= n(price)));
+  };
+  pick.addEventListener('change', () => { if (pick.value) { price.value = Number(pick.value).toLocaleString('en-US'); down.value = Math.round(Number(pick.value) * 0.4).toLocaleString('en-US'); } run(); });
+  [price, down].forEach((i) => i.addEventListener('blur', () => commas(i)));
+  el.addEventListener('input', run);
+  const wanted = new URLSearchParams(location.search).get('vehicle');
+  const o = wanted && [...pick.options].find((x) => x.dataset.slug === wanted);
+  if (o) { o.selected = true; pick.dispatchEvent(new Event('change')); }
+</script>
+<style>
+  .calc { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: end; }
+  .out .price { display: block; font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 800; line-height: 1.1; margin: 0.35rem 0 1.25rem; }
+  .out .small { margin-top: 1.25rem; }
+  @media (max-width: 860px) { .calc { grid-template-columns: minmax(0, 1fr); } }
+</style>

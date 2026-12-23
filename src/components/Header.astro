@@ -1,0 +1,93 @@
+---
+import { nav, site } from '../config/site';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+interface Props { path: string }
+const { path } = Astro.props;
+const current = (href: string) => (href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined;
+---
+<header class="header dark">
+  {site.demo && <p class="demo">Portfolio demonstration. Vehicles, prices and reviews are samples, not real stock.</p>}
+  <div class="bar wrap">
+    <a class="home" href="/" aria-label="Compass Motors, home"><Logo /></a>
+    <nav aria-label="Main" class="desk">
+      <ul>{nav.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}</ul>
+    </nav>
+    <div class="acts">
+      <button class="icon-btn" type="button" data-open="search" aria-label="Search vehicles"><Icon name="search" /></button>
+      <a class="icon-btn saved" href="/saved" aria-label="Saved vehicles"><Icon name="save" /><span class="count num" data-saved-count hidden></span></a>
+      <a class="btn btn-red cta" href="/contact">Contact us</a>
+      <button class="icon-btn burger" type="button" data-open="menu" aria-label="Open menu"><Icon name="menu" /></button>
+    </div>
+  </div>
+</header>
+
+<dialog id="menu" class="drawer dark" aria-label="Menu">
+  <div class="drawer-in">
+    <div class="drawer-top"><Logo /><button class="icon-btn" type="button" data-close aria-label="Close menu"><Icon name="close" /></button></div>
+    <nav aria-label="Mobile"><ul>{nav.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}</ul></nav>
+    <div class="drawer-foot">
+      <ul>
+        <li><a href="/saved">Saved vehicles</a></li>
+        <li><a href="/compare">Compare vehicles</a></li>
+        <li><a href="/test-drive">Request a test drive</a></li>
+      </ul>
+      <a class="btn btn-red" href="/contact">Contact us</a>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="search" class="searcher" aria-label="Search vehicles">
+  <form action="/vehicles" method="get" role="search" class="wrap">
+    <label for="site-q" class="h3">What are you looking for?</label>
+    <div class="row">
+      <input id="site-q" class="input" name="q" type="search" placeholder="Try “hybrid” or “Toyota”" autocomplete="off" required />
+      <button class="btn btn-red" type="submit">Search vehicles</button>
+      <button class="icon-btn" type="button" data-close aria-label="Close search"><Icon name="close" /></button>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  .header { position: sticky; top: 0; z-index: 40; background: var(--graphite); }
+  .demo { max-width: none; text-align: center; font-size: 0.875rem; line-height: 1.35; padding: 0.45rem var(--gutter); background: var(--ivory); color: var(--graphite); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: var(--header); }
+  .home { display: flex; text-decoration: none; padding-block: 0.75rem; }
+  .desk ul { display: flex; gap: clamp(1rem, 2vw, 2.25rem); }
+  .desk a { position: relative; display: block; padding: 0.7rem 0; text-decoration: none; font-weight: 550; }
+  .desk a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0.4rem; height: 3px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease); }
+  .desk a:hover::after, .desk a[aria-current]::after { transform: none; }
+  .acts { display: flex; align-items: center; gap: 0.25rem; }
+  .cta { min-height: 46px; margin-left: 0.75rem; padding-block: 0.5rem; }
+  .saved { position: relative; }
+  .count { position: absolute; top: 4px; right: 2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--red); color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 20px; text-align: center; }
+  .burger { display: none; }
+
+  .drawer { width: min(440px, 100vw); height: 100dvh; margin: 0 0 0 auto; }
+  .drawer-in { min-height: 100%; display: flex; flex-direction: column; padding: 0.75rem var(--gutter) 1.75rem; }
+  .drawer-top { display: flex; justify-content: space-between; align-items: center; margin-right: -0.6rem; }
+  .drawer nav { margin-block: auto; padding-block: 2rem; }
+  .drawer nav a { display: block; padding: 0.55rem 0; font: 800 clamp(1.7rem, 8.4vw, 2.4rem)/1.05 var(--display); font-stretch: 112%; text-transform: uppercase; letter-spacing: -0.02em; text-decoration: none; }
+  .drawer nav a[aria-current] { box-shadow: inset 6px 0 var(--red); padding-left: 1.1rem; }
+  .drawer-foot { display: grid; gap: 1.25rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+  .drawer-foot li a { display: block; padding: 0.55rem 0; text-decoration: none; }
+  .searcher { width: 100%; margin: 0; padding-block: 2rem 2.25rem; }
+  .searcher .row { display: flex; gap: 0.75rem; margin-top: 1rem; align-items: center; }
+  .searcher input { flex: 1; min-width: 0; min-height: 56px; border: 1.5px solid var(--ink); padding-inline: 1rem; font-size: 1.125rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .drawer[open] { animation: slide 0.45s var(--ease); }
+    .searcher[open] { animation: drop 0.35s var(--ease); }
+    @keyframes slide { from { transform: translateX(100%); } }
+    @keyframes drop { from { transform: translateY(-100%); } }
+  }
+  @media (max-width: 1080px) { .desk { display: none; } .burger { display: inline-grid; } }
+  @media (max-width: 640px) {
+    .cta { display: none; }
+    .bar { gap: 0.5rem; }
+    .acts { margin-right: -0.6rem; gap: 0; }
+    .searcher .row { flex-wrap: wrap; }
+    .searcher input { flex: 1 1 60%; order: 0; }
+    .searcher .btn { order: 2; flex: 1 1 100%; }
+  }
+</style>

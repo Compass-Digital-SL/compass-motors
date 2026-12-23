@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import FinalCta from '../components/FinalCta.astro';
+import { reasons } from '../data/content';
+import { site } from '../config/site';
+---
+<Base title="About us" description="Compass Motors is a vehicle dealership concept for Sri Lanka, built around clear information and an unhurried decision.">
+  <section class="open dark"><Photo file="cabin" alt="Tan leather cabin and gear lever of a classic car" sizes="100vw" eager /><div class="wrap"><h1>The whole car. Nothing dressed up.</h1></div></section>
+  <section class="section"><div class="wrap split">
+    <h2>Why we exist</h2>
+    <div class="prose"><p class="lead">Buying a car often starts with a blurred photo and a phone call. {site.concept} is our answer to that: a showroom where the facts come first.</p>
+      <p>Each vehicle gets the same treatment. The price is shown. The mileage is shown. The size is drawn to scale. If something is not known, we would rather say so than fill the gap.</p>
+      {site.demo && <p class="ph"><strong>To be completed by the business.</strong> Add the company story, the people, the showroom and any registrations here. Nothing has been invented in their place.</p>}</div>
+  </div></section>
+  <section class="pair"><div class="wipe"><Photo file="valley-road" alt="A road winding through forested hills" sizes="(max-width: 700px) 100vw, 60vw" /></div><div class="wipe"><Photo file="headlamp" alt="Rain on the headlamp of a classic black car" sizes="(max-width: 700px) 100vw, 40vw" /></div></section>
+  <section class="section"><div class="wrap split"><h2>How we work</h2><dl class="ways">{reasons.map((r) => <div><dt class="h3">{r.title}</dt><dd class="soft">{r.text}</dd></div>)}</dl></div></section>
+  <FinalCta />
+</Base>
+<style>
+  .open { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: min(78svh, 760px); overflow: hidden; }
+  .open :global(img) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .open::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(21 23 25 / 0.45); }
+  .open .wrap { width: 100%; padding-block: clamp(2.5rem, 5vw, 5rem); }
+  .open h1 { max-width: 13ch; }
+  .prose p + p { margin-top: 1.25rem; }
+  .ph { border-left: 6px solid var(--red); padding-left: 1rem; }
+  .pair { display: grid; grid-template-columns: 3fr 2fr; gap: 0.75rem; }
+  .pair div { overflow: hidden; height: min(60vw, 560px); }
+  .pair :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .ways > div { padding: 1.5rem 0; border-top: 1px solid var(--rule); }
+  .ways dd { margin: 0.5rem 0 0; }
+  @media (max-width: 700px) { .pair { grid-template-columns: minmax(0, 1fr); } .pair div { height: 62vw; } }
+</style>

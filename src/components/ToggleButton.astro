@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+import { vehicleName } from '../lib/format';
+import type { Vehicle } from '../data/types';
+interface Props { list: 'saved' | 'compare'; vehicle: Vehicle; class?: string }
+const { list, vehicle: v, class: cls = 'tog' } = Astro.props;
+const label = list === 'saved' ? 'Save' : 'Compare';
+---
+<button type="button" class={cls} data-toggle={list} data-slug={v.slug} data-name={vehicleName(v)} aria-pressed="false">
+  <Icon name={list === 'saved' ? 'save' : 'compare'} /><span data-label>{label}</span><span class="vh"> {vehicleName(v)}</span>
+</button>
+<style>
+  .tog { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.4rem 0.5rem 0.4rem 0; border: 0; background: none; font-weight: 600; font-size: 0.9375rem; }
+  .tog :global(svg) { width: 21px; height: 21px; }
+  .tog:hover { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; text-decoration-color: var(--red); }
+  [aria-pressed='true'] :global(svg) { color: var(--red); fill: var(--red); }
+  .tog[aria-pressed='true'][data-toggle='compare'] :global(svg) { fill: none; stroke-width: 2.75; }
+</style>

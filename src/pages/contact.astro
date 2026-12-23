@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { site } from '../config/site';
+const c = site.contact;
+const rows = [['Phone', c.phone], ['WhatsApp', site.whatsapp && `+${site.whatsapp}`], ['Email', c.email], ['Showroom', c.address], ['Opening hours', c.hours]];
+---
+<Base title="Contact" description="Contact Compass Motors about a vehicle, test drive, financing or trade-in.">
+  <div class="wrap page">
+    <header class="top"><h1>Talk to our team</h1><p class="lead">Ask about a vehicle, a visit, or what might suit you.</p></header>
+    <div class="split">
+      <div>
+        <dl class="specs">{rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v || 'To be added'}</dd></div>)}</dl>
+        {site.demo && <p class="soft small gap">This is a portfolio concept, so there are no real contact details to show yet.</p>}
+        <ul class="gap links"><li><a class="link" href="/test-drive">Request a test drive</a></li><li><a class="link" href="/services#finance">Estimate monthly payments</a></li><li><a class="link" href="/services#trade-in">Request a trade-in valuation</a></li></ul>
+      </div>
+      <EnquiryForm kind="contact" />
+    </div>
+  </div>
+</Base>
+<style>.gap { margin-top: 1.5rem; } .links li { padding-block: 0.5rem; }</style>

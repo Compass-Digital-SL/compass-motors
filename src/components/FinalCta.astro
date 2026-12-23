@@ -1,0 +1,19 @@
+---
+import Photo from './Photo.astro';
+---
+<section class="final dark" aria-labelledby="final-h">
+  <Photo file="hill-road" alt="" sizes="100vw" />
+  <div class="wrap">
+    <h2 class="h1" id="final-h">The right car. The right next move.</h2>
+    <div class="btns"><a class="btn btn-red" href="/vehicles">Explore vehicles</a><a class="btn solid" href="/contact">Contact us</a></div>
+  </div>
+</section>
+<style>
+  .final { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: min(92svh, 860px); overflow: hidden; }
+  .final :global(img) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .final::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(21 23 25 / 0.5); }
+  .wrap { width: 100%; padding-block: clamp(3rem, 6vw, 5.5rem); }
+  h2 { max-width: 13ch; margin-bottom: 2.25rem; }
+  .solid { background: var(--ivory); border-color: var(--ivory); color: var(--graphite); }
+  .solid:hover { background: var(--graphite); border-color: var(--graphite); color: var(--ivory); }
+</style>

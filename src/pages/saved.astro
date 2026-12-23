@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import VehicleCard from '../components/VehicleCard.astro';
+import { vehicles } from '../data/vehicles';
+---
+<Base title="Saved vehicles" description="Vehicles you saved in this browser." noindex>
+  <div class="wrap page" data-saved>
+    <header class="top"><h1>Saved vehicles</h1><p class="lead">Kept in this browser only. Clearing your browsing data removes them.</p></header>
+    <div class="none" data-none><h2>Nothing saved yet.</h2><p class="lead">Press “Save” on any vehicle and it will wait for you here.</p><a class="btn btn-red" href="/vehicles">Explore vehicles</a></div>
+    <div class="cards">{vehicles.map((v) => <div data-s={v.slug} hidden><VehicleCard vehicle={v} heading="h2" /></div>)}</div>
+  </div>
+</Base>
+<script>
+  import { read } from '../scripts/store';
+  const root = document.querySelector<HTMLElement>('[data-saved]')!;
+  const items = [...root.querySelectorAll<HTMLElement>('.cards > [data-s]')];
+  const paint = () => { const s = read('saved'); items.forEach((i) => (i.hidden = !s.includes(i.dataset.s!))); root.querySelector<HTMLElement>('[data-none]')!.hidden = items.some((i) => !i.hidden); };
+  document.addEventListener('store', paint); window.addEventListener('storage', paint); paint();
+</script>
+<style>.none { display: grid; justify-items: start; gap: 1.25rem; padding-block: 1rem 3rem; }</style>

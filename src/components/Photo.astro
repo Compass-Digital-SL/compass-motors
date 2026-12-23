@@ -1,0 +1,14 @@
+---
+import { Image } from 'astro:assets';
+import { photo } from '../lib/photos';
+interface Props { file: string; alt: string; sizes: string; position?: string; eager?: boolean; class?: string }
+const { file, alt, sizes, position, eager = false, class: cls } = Astro.props;
+const src = photo(file);
+// One shared set of widths, so each file is encoded once per size however often it is used.
+const widths = [...new Set([360, 720, 1120, 1600, 1920].map((w) => Math.min(w, src.width)))];
+---
+<Image
+  src={src} alt={alt} widths={widths} width={widths.at(-1)} sizes={sizes} format="webp" quality={72}
+  loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding={eager ? 'sync' : 'async'}
+  class={cls} style={position ? `object-position:${position}` : undefined}
+/>

@@ -1,0 +1,71 @@
+---
+import { nav, site } from '../config/site';
+import { categories } from '../lib/inventory';
+import Logo from './Logo.astro';
+const socials = Object.entries(site.social);
+const contact = [
+  ['Phone', site.contact.phone, site.contact.phone && `tel:${site.contact.phone.replace(/[^+\d]/g, '')}`],
+  ['Email', site.contact.email, site.contact.email && `mailto:${site.contact.email}`],
+  ['Showroom', site.contact.address, ''],
+  ['WhatsApp', site.whatsapp && `+${site.whatsapp}`, site.whatsapp && `https://wa.me/${site.whatsapp}`],
+] as const;
+---
+<footer class="footer dark">
+  <div class="wrap">
+    <div class="cols">
+      <div class="about">
+        <Logo />
+        <p class="soft">{site.concept}, by Compass Motors: a vehicle dealership concept for the Sri Lankan market. {site.tagline}</p>
+      </div>
+      <nav aria-label="Footer">
+        <h2>Explore</h2>
+        <ul>
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          <li><a href="/test-drive">Test drive</a></li>
+          <li><a href="/compare">Compare</a></li>
+          <li><a href="/saved">Saved vehicles</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Vehicle categories">
+        <h2>Vehicles</h2>
+        <ul>{categories.map((c) => <li><a href={`/vehicles?category=${c.id}`}>{c.label}</a></li>)}</ul>
+      </nav>
+      <div>
+        <h2>Contact</h2>
+        <dl>
+          {contact.map(([k, v, href]) => (
+            <div><dt>{k}</dt><dd>{v ? (href ? <a href={href}>{v}</a> : v) : <span class="soft">To be added</span>}</dd></div>
+          ))}
+        </dl>
+        <h2 class="follow">Follow</h2>
+        <ul class="social">{socials.map(([k, v]) => <li>{v ? <a href={v} rel="noopener">{k}</a> : <span class="soft">{k}: to be added</span>}</li>)}</ul>
+      </div>
+    </div>
+    <div class="end">
+      <p>© {new Date().getFullYear()} {site.name}. A Compass Digital portfolio concept.</p>
+      <ul>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/terms">Terms and Conditions</a></li>
+        <li><a href="/credits">Photo credits</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<style>
+  .footer { padding-block: clamp(3.5rem, 7vw, 6rem) 1.5rem; }
+  .cols { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.3fr; gap: 2.5rem clamp(1.5rem, 4vw, 4rem); }
+  .about p { margin-top: 1.25rem; max-width: 34ch; }
+  h2 { font: 700 1.0625rem/1.2 var(--body); text-transform: none; letter-spacing: 0; margin-bottom: 0.6rem; }
+  .follow { margin-top: 1.75rem; }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+  nav li a { display: inline-block; padding-block: 0.32rem; }
+  dl > div { display: grid; grid-template-columns: 6rem 1fr; padding-block: 0.32rem; }
+  dt { font-weight: 400; }
+  .social li { padding-block: 0.2rem; }
+  .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; margin-top: clamp(3rem, 6vw, 5rem); padding-top: 1.25rem; border-top: 1px solid var(--rule); font-size: 0.9375rem; color: var(--ink-soft); }
+  .end ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+  .end a { padding-block: 0.4rem; display: inline-block; }
+  @media (max-width: 960px) { .cols { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .cols { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import VehicleCard from '../../components/VehicleCard.astro';
+import Icon from '../../components/Icon.astro';
+import { vehicles } from '../../data/vehicles';
+import { availabilities } from '../../data/types';
+import { categories, sorts, search, type Row } from '../../lib/inventory';
+
+const rows: Row[] = vehicles.map(({ slug, make, model, year, price, condition, mileage, fuelType, transmission, bodyType, availability, listedAt, exteriorColour }) =>
+  ({ slug, make, model, year, price, condition, mileage, fuelType, transmission, bodyType, availability, listedAt, exteriorColour }));
+const ordered = search(rows, {}).map((r) => vehicles.find((v) => v.slug === r.slug)!);
+const uniq = <T,>(a: T[]) => [...new Set(a)].sort();
+const years = [...new Set(vehicles.map((v) => v.year))].sort((a, b) => b - a);
+const prices = [5, 10, 15, 20, 30, 40, 50, 60];
+const groups = [
+  { id: 'make', label: 'Make', any: 'Any make', opts: uniq(vehicles.map((v) => v.make)).map((x) => [x, x]) },
+  { id: 'model', label: 'Model', any: 'Any model', opts: uniq(vehicles.map((v) => v.model)).map((x) => [x, x]) },
+  { id: 'category', label: 'Category', any: 'Any category', opts: categories.map((c) => [c.id, c.label]) },
+  { id: 'fuel', label: 'Fuel type', any: 'Any fuel', opts: uniq(vehicles.map((v) => v.fuelType)).map((x) => [x, x]) },
+  { id: 'transmission', label: 'Transmission', any: 'Any transmission', opts: uniq(vehicles.map((v) => v.transmission)).map((x) => [x, x]) },
+  { id: 'condition', label: 'Condition', any: 'Any condition', opts: uniq(vehicles.map((v) => v.condition)).map((x) => [x, x]) },
+  { id: 'availability', label: 'Availability', any: 'Any status', opts: availabilities.map((x) => [x, x]) },
+  { id: 'maxMileage', label: 'Mileage', any: 'Any mileage', opts: [10000, 25000, 50000, 75000].map((x) => [String(x), `Up to ${x.toLocaleString('en-US')} km`]) },
+];
+---
+<Base title="Our vehicles" description="Search the demonstration inventory by make, model, price, year, category, fuel, transmission, condition, mileage and availability.">
+  <div class="wrap page" data-inventory>
+    <header class="top">
+      <h1>Our vehicles</h1>
+      <p class="lead">Sample stock for a portfolio demonstration. Search it, save it, compare it.</p>
+    </header>
+
+    <div class="layout">
+      <button class="btn open-filters" type="button" data-filters-open><Icon name="filter" /> Filters <span data-active-count></span></button>
+      <dialog class="filters" id="filters" aria-label="Filter vehicles">
+        <form data-form>
+          <div class="fhead"><h2 class="h3">Filters</h2><button class="icon-btn" type="button" data-filters-close aria-label="Close filters"><Icon name="close" /></button></div>
+          <div class="field"><label for="q">Search</label><input id="q" name="q" type="search" placeholder="Make, model, colour" autocomplete="off" /></div>
+          {groups.slice(0, 3).map((g) => <div class="field"><label for={g.id}>{g.label}</label><select id={g.id} name={g.id}><option value="">{g.any}</option>{g.opts.map(([v, l]) => <option value={v}>{l}</option>)}</select></div>)}
+          <fieldset class="field pair"><legend>Price in LKR</legend><div>
+            <select name="minPrice" aria-label="Lowest price"><option value="">Lowest</option>{prices.map((p) => <option value={p * 1e6}>{p} million</option>)}</select>
+            <select name="maxPrice" aria-label="Highest price"><option value="">Highest</option>{prices.map((p) => <option value={p * 1e6}>{p} million</option>)}</select></div></fieldset>
+          <fieldset class="field pair"><legend>Year of manufacture</legend><div>
+            <select name="minYear" aria-label="From year"><option value="">From</option>{years.map((y) => <option>{y}</option>)}</select>
+            <select name="maxYear" aria-label="To year"><option value="">To</option>{years.map((y) => <option>{y}</option>)}</select></div></fieldset>
+          {groups.slice(3).map((g) => <div class="field"><label for={g.id}>{g.label}</label><select id={g.id} name={g.id}><option value="">{g.any}</option>{g.opts.map(([v, l]) => <option value={v}>{l}</option>)}</select></div>)}
+          <div class="ffoot"><button class="btn btn-red show" type="button" data-filters-close>Show <span data-count-btn>{vehicles.length}</span></button><button class="text-btn" type="button" data-clear>Clear filters</button></div>
+        </form>
+      </dialog>
+
+      <div class="results">
+        <div class="rbar">
+          <p role="status" aria-live="polite" data-count>{vehicles.length} vehicles</p>
+          <div class="ctl">
+            <div class="field inline"><label for="sort">Sort by</label><select id="sort" data-sort>{Object.entries(sorts).map(([k, l]) => <option value={k}>{l}</option>)}</select></div>
+            <div class="views" role="group" aria-label="Layout">
+              <button type="button" class="icon-btn" data-view="grid" aria-pressed="true" aria-label="Grid view"><Icon name="grid" /></button>
+              <button type="button" class="icon-btn" data-view="list" aria-pressed="false" aria-label="List view"><Icon name="list" /></button>
+            </div>
+          </div>
+        </div>
+        <ul class="chips" data-chips aria-label="Active filters"></ul>
+        <h2 class="vh">Results</h2>
+        <div class="cards" data-cards>{ordered.map((v, i) => <VehicleCard vehicle={v} eager={i < 2} sizes="(max-width: 640px) 100vw, (max-width: 1280px) 45vw, 27vw" />)}</div>
+        <div class="empty" data-empty hidden>
+          <h2>No match yet.</h2>
+          <p class="lead">Nothing in the sample stock fits every filter. Remove one, or start again.</p>
+          <div class="btns"><button class="btn btn-red" type="button" data-clear>Clear filters</button><a class="btn" href="/contact">Tell us what you want</a></div>
+        </div>
+      </div>
+    </div>
+    <script type="application/json" data-rows set:html={JSON.stringify(rows).replace(/</g, '\\u003c')} />
+  </div>
+</Base>
+<script>import '../../scripts/inventory';</script>
+<style is:global>
+  .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+  .open-filters { display: none; }
+  .filters form { display: grid; gap: 1.1rem; }
+  .filters .field input, .filters .field select { min-height: 48px; }
+  .pair > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .pair legend { margin-bottom: 0.4rem; }
+  .pair select { padding-left: 0.6rem !important; padding-right: 1.7rem !important; }
+  .fhead .icon-btn, .ffoot .show { display: none; }
+  .rbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid var(--ink); margin-bottom: 1.5rem; }
+  .rbar > p { font: 700 1.25rem/1.2 var(--display); }
+  .ctl { display: flex; align-items: center; gap: 1rem; }
+  .inline { display: flex !important; align-items: center; gap: 0.75rem !important; }
+  .inline label { white-space: nowrap; }
+  .inline select { min-height: 46px; }
+  .views { display: flex; }
+  .views [aria-pressed='true'] { background: var(--ink); color: var(--ground); }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .chips:empty { display: none; }
+  .chips button { min-height: 44px; padding: 0.35rem 0.9rem; border: 1px solid var(--ink); background: none; font-weight: 550; font-size: 0.9375rem; }
+  .chips button::after { content: '×'; margin-left: 0.6rem; color: var(--red); font-weight: 800; }
+  .chips button:hover { background: var(--ink); color: var(--ground); }
+  .empty { padding-block: 2rem 4rem; display: grid; gap: 1.25rem; }
+
+  .cards.as-list { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .as-list .card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(1rem, 2.5vw, 2.25rem); padding-bottom: 1.75rem; border-bottom: 1px solid var(--rule); }
+  .as-list .card .body { padding-top: 0; }
+
+  @media (min-width: 1081px) {
+    .filters { display: block; position: sticky; top: calc(var(--header) + 1.5rem); max-height: calc(100dvh - var(--header) - 2rem); overflow: auto; width: auto; padding: 4px 10px 4px 4px; margin: -4px; z-index: 1; scrollbar-width: thin; }
+    .results .cards:not(.as-list) { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  }
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .open-filters { display: inline-flex; justify-self: start; }
+    .filters { width: min(460px, 100vw); height: 100dvh; margin: 0 0 0 auto; }
+    .filters form { padding: 1rem var(--gutter) 0; }
+    .filters .fhead { display: flex; align-items: center; justify-content: space-between; }
+    .fhead .icon-btn, .ffoot .show { display: inline-grid; }
+    .ffoot .show { display: inline-flex; flex: 1; }
+    .ffoot { position: sticky; bottom: 0; display: flex; align-items: center; gap: 1.25rem; padding: 0.9rem 0; background: var(--ground); border-top: 1px solid var(--rule); }
+  }
+  @media (max-width: 640px) {
+    .open-filters { width: 100%; }
+    .ctl { width: 100%; justify-content: space-between; }
+    .inline { flex: 1; } .inline select { min-width: 0; }
+    .as-list .card { grid-template-columns: 38vw minmax(0, 1fr); gap: 1rem; }
+    .as-list .card .shot { aspect-ratio: 1; }
+    .as-list .card dl { grid-template-columns: 1fr 1fr; gap: 0.4rem 0.75rem; }
+    .as-list .card .demo-tag, .as-list .card dl > :nth-child(n + 5) { display: none; }
+  }
+</style>

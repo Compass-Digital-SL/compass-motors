@@ -1,0 +1,78 @@
+---
+import { site } from '../config/site';
+import { vehicles } from '../data/vehicles';
+import { money, vehicleName } from '../lib/format';
+import type { Vehicle } from '../data/types';
+
+type Kind = 'contact' | 'vehicle' | 'test-drive' | 'finance' | 'trade-in';
+interface Props { kind: Kind; vehicle?: Vehicle; id?: string }
+const { kind, vehicle, id = kind } = Astro.props;
+const n = (s: string) => `${id}-${s}`;
+const open = vehicles.filter((v) => v.availability !== 'Sold');
+const submit = { contact: 'Send message', vehicle: 'Send enquiry', 'test-drive': 'Request test drive', finance: 'Ask about financing', 'trade-in': 'Request trade-in valuation' }[kind];
+const picks = kind === 'test-drive' || kind === 'finance';
+const years = Array.from({ length: 35 }, (_, i) => new Date().getFullYear() - i);
+---
+<div class="enquiry" data-enquiry={kind} data-endpoint={site.formEndpoint}>
+  <form class="form" id={id} novalidate>
+    {vehicle && <input type="hidden" name="Vehicle" value={`${vehicleName(vehicle)} (${vehicle.year}), ${money(vehicle.price)}, /vehicles/${vehicle.slug}`} />}
+    {vehicle && <p class="full about-v">About the <strong>{vehicleName(vehicle)}</strong>, {vehicle.year}, {money(vehicle.price)}</p>}
+
+    {picks && !vehicle && (
+      <div class="field full">
+        <label for={n('vehicle')}>Vehicle {kind === 'finance' && <span class="opt">(optional)</span>}</label>
+        <select id={n('vehicle')} name="Vehicle" required={kind === 'test-drive'} data-vehicle-select>
+          <option value="">Choose a vehicle</option>
+          {open.map((v) => <option value={`${vehicleName(v)} (${v.year}), ${money(v.price)}, /vehicles/${v.slug}`} data-slug={v.slug}>{vehicleName(v)}, {v.year}{v.availability !== 'Available' && ` (${v.availability.toLowerCase()})`}</option>)}
+        </select>
+      </div>
+    )}
+
+    {kind === 'trade-in' && (
+      <Fragment>
+        <div class="field"><label for={n('make')}>Make</label><input id={n('make')} name="Make" required autocomplete="off" /></div>
+        <div class="field"><label for={n('model')}>Model</label><input id={n('model')} name="Model" required autocomplete="off" /></div>
+        <div class="field"><label for={n('year')}>Year of manufacture</label><select id={n('year')} name="Year" required><option value="">Choose a year</option>{years.map((y) => <option>{y}</option>)}</select></div>
+        <div class="field"><label for={n('km')}>Mileage in km</label><input id={n('km')} name="Mileage" required inputmode="numeric" data-number /></div>
+        <div class="field"><label for={n('cond')}>Current condition</label><select id={n('cond')} name="Condition" required><option value="">Choose one</option><option>Very good, no known faults</option><option>Good, light wear</option><option>Fair, needs some work</option><option>Needs repair</option></select></div>
+        <div class="field"><label for={n('value')}>Expected value in LKR <span class="opt">(optional)</span></label><input id={n('value')} name="Expected value" inputmode="numeric" data-number /></div>
+      </Fragment>
+    )}
+
+    <div class="field"><label for={n('name')}>Full name</label><input id={n('name')} name="Name" required autocomplete="name" /></div>
+    <div class="field"><label for={n('phone')}>Phone</label><input id={n('phone')} name="Phone" type="tel" required autocomplete="tel" /></div>
+    <div class:list={['field', { full: kind !== 'contact' }]}><label for={n('email')}>Email {kind === 'trade-in' && <span class="opt">(optional)</span>}</label><input id={n('email')} name="Email" type="email" required={kind !== 'trade-in'} autocomplete="email" /></div>
+    {kind === 'contact' && (
+      <div class="field"><label for={n('subject')}>Subject</label><select id={n('subject')} name="Subject" required><option value="">Choose a subject</option><option>A vehicle on the site</option><option>Test drive</option><option>Financing</option><option>Trade-in</option><option>Something else</option></select></div>
+    )}
+    {kind === 'test-drive' && (
+      <Fragment>
+        <div class="field"><label for={n('date')}>Preferred date</label><input id={n('date')} name="Preferred date" type="date" required data-future /></div>
+        <div class="field"><label for={n('time')}>Preferred time</label><select id={n('time')} name="Preferred time" required><option value="">Choose a time</option><option>Morning</option><option>Midday</option><option>Afternoon</option></select></div>
+      </Fragment>
+    )}
+    <div class="field full"><label for={n('msg')}>Message {kind !== 'contact' && <span class="opt">(optional)</span>}</label><textarea id={n('msg')} name="Message" required={kind === 'contact'}></textarea></div>
+
+    <div class="full foot">
+      <button class="btn btn-red" type="submit">{submit}</button>
+      <p class="hint">
+        {kind === 'trade-in' && 'Any figure given before an inspection is only a guide. The final valuation needs an inspection and confirmation. '}
+        {kind === 'test-drive' && 'This is a request. Your test drive is only booked once the team confirms it. '}
+        {!site.formEndpoint && 'Demo form: it checks your details but does not send them.'}
+      </p>
+    </div>
+  </form>
+  <div class="notice" data-result tabindex="-1" hidden>
+    <h3 data-result-title></h3>
+    <p data-result-text></p>
+    <pre data-result-copy></pre>
+    <div class="btns"><button class="btn" type="button" data-copy>Copy details</button><button class="text-btn" type="button" data-again>Edit the form</button></div>
+  </div>
+</div>
+<script>import '../scripts/forms';</script>
+<style>
+  .foot { display: grid; gap: 1rem; justify-items: start; }
+  .about-v { padding-bottom: 1rem; border-bottom: 1px solid var(--rule); max-width: none; }
+  .notice .btns { align-items: center; margin-top: 0; gap: 1.25rem; }
+  @media (max-width: 640px) { .foot .btn { width: 100%; } }
+</style>
