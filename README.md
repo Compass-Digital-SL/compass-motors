@@ -2,7 +2,7 @@
 
 Website for Compass Motors, a vehicle dealership concept for the Sri Lankan market (brand idea: Motorhaus). A Compass Digital portfolio project, built with Astro and TypeScript.
 
-Live: https://compass-motors.vercel.app
+Live: https://compass-motors-eight.vercel.app
 
 **This is a demonstration.** The 14 vehicles, their prices and the customer quotes are samples. The site says so, and it shows "To be added" wherever a real phone number, address or link is missing.
 
